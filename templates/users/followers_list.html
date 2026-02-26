@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ list_type }} – {{ profile_user.username }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="bg-white border rounded">
+            <div class="p-3 border-bottom text-center fw-semibold">{{ list_type }}</div>
+            {% for u in users_list %}
+            <div class="d-flex align-items-center gap-3 p-3 border-bottom">
+                <a href="{% url 'users:profile' username=u.username %}">
+                    <img src="{{ u.profile_picture.url }}" class="avatar-sm">
+                </a>
+                <div class="flex-grow-1">
+                    <a href="{% url 'users:profile' username=u.username %}" class="text-decoration-none text-dark fw-semibold" style="font-size:14px;">{{ u.username }}</a>
+                    {% if u.get_full_name %}<div class="text-muted" style="font-size:12px;">{{ u.get_full_name }}</div>{% endif %}
+                </div>
+                {% if u != request.user %}
+                <form method="post" action="{% url 'users:follow_toggle' username=u.username %}">
+                    {% csrf_token %}
+                    <button type="submit" class="{% if request.user.is_following u %}btn-ig-outline{% else %}btn-ig-primary{% endif %}" style="font-size:13px;padding:5px 12px;">
+                        {% if request.user.is_following u %}Following{% else %}Follow{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="p-4 text-center text-muted">No {{ list_type|lower }} yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ profile_user.username }} • Instagram Clone{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <!-- Profile Header -->
+        <div class="d-flex align-items-start gap-4 mb-5 flex-wrap">
+            <div class="text-center">
+                <img src="{{ profile_user.profile_picture.url }}" alt="{{ profile_user.username }}" class="avatar-lg">
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+                    <h2 class="mb-0" style="font-weight:300;font-size:1.5rem;">{{ profile_user.username }}</h2>
+                    {% if profile_user.is_verified %}
+                    <i class="fas fa-check-circle text-primary"></i>
+                    {% endif %}
+                    
+                    {% if is_own_profile %}
+                    <a href="{% url 'users:edit_profile' username=profile_user.username %}" class="btn-ig-outline">Edit Profile</a>
+                    {% else %}
+                    <form method="post" action="{% url 'users:follow_toggle' username=profile_user.username %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="{% if is_following %}btn-ig-outline{% else %}btn-ig-primary{% endif %}">
+                            {% if is_following %}Following{% else %}Follow{% endif %}
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <!-- Stats -->
+                <div class="d-flex gap-4 mb-3 profile-stats">
+                    <span><span>{{ posts_count }}</span> posts</span>
+                    <a href="{% url 'users:followers' username=profile_user.username %}" class="text-decoration-none text-dark">
+                        <span><span>{{ followers_count }}</span> followers</span>
+                    </a>
+                    <a href="{% url 'users:following' username=profile_user.username %}" class="text-decoration-none text-dark">
+                        <span><span>{{ following_count }}</span> following</span>
+                    </a>
+                </div>
+
+                <!-- Bio -->
+                <div>
+                    {% if profile_user.get_full_name %}<div style="font-weight:600;">{{ profile_user.get_full_name }}</div>{% endif %}
+                    {% if profile_user.bio %}<p class="mb-1" style="font-size:14px;white-space:pre-line;">{{ profile_user.bio }}</p>{% endif %}
+                    {% if profile_user.website %}<a href="{{ profile_user.website }}" target="_blank" style="font-size:14px;color:#385185;font-weight:600;">{{ profile_user.website }}</a>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab bar (simplified) -->
+        <div class="border-top d-flex justify-content-center gap-5 mb-4">
+            <button class="btn btn-link text-dark fw-semibold" style="font-size:12px;letter-spacing:1px;text-decoration:none;padding:12px 0;border-top:1px solid #000;margin-top:-1px;">
+                <i class="fas fa-th me-1"></i> POSTS
+            </button>
+            {% if is_own_profile %}
+            <a href="{% url 'posts:saved_posts' %}" class="btn btn-link text-muted" style="font-size:12px;letter-spacing:1px;text-decoration:none;padding:12px 0;">
+                <i class="far fa-bookmark me-1"></i> SAVED
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Posts Grid -->
+        {% if posts %}
+        <div class="profile-grid">
+            {% for post in posts %}
+            <div class="profile-grid-item">
+                <a href="{% url 'posts:post_detail' pk=post.id %}">
+                    {% with img=post.first_image %}
+                    {% if img %}
+                    <img src="{{ img.image.url }}" alt="Post" loading="lazy">
+                    {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center h-100">
+                        <i class="far fa-image fa-2x text-muted"></i>
+                    </div>
+                    {% endif %}
+                    {% endwith %}
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="far fa-camera fa-3x mb-3 text-muted"></i>
+            <h5>No Posts Yet</h5>
+            {% if is_own_profile %}
+            <a href="{% url 'posts:create_post' %}" class="btn-ig-primary mt-2 d-inline-block">Share your first photo</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

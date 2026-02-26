@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h5 class="mb-4 fw-semibold">Notifications</h5>
+        {% if notifications %}
+        {% for notif in notifications %}
+        <div class="notification-item {% if not notif.is_read %}unread{% endif %} mb-2">
+            <img src="{{ notif.sender.profile_picture.url }}" class="avatar-sm flex-shrink-0">
+            <div class="flex-grow-1">
+                <span class="fw-semibold">{{ notif.sender.username }}</span>
+                <span class="text-muted" style="font-size:14px;"> {{ notif.get_notification_type_display }}</span>
+                {% if notif.post %}<span class="text-muted" style="font-size:14px;">.</span>{% endif %}
+                <div class="text-muted" style="font-size:11px;">{{ notif.created_at|naturaltime }}</div>
+            </div>
+            {% if notif.post and notif.post.first_image %}
+            <a href="{% url 'posts:post_detail' pk=notif.post.id %}">
+                <img src="{{ notif.post.first_image.image.url }}" style="width:44px;height:44px;object-fit:cover;border-radius:4px;">
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="far fa-heart fa-3x mb-3"></i>
+            <p>No notifications yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

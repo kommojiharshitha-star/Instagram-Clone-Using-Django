@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Instagram Clone{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ig-blue: #0095f6;
+            --ig-border: #dbdbdb;
+            --ig-bg: #fafafa;
+            --ig-dark: #262626;
+            --ig-grey: #8e8e8e;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--ig-bg);
+            color: var(--ig-dark);
+            min-height: 100vh;
+        }
+        /* Navbar */
+        .navbar {
+            background: #fff;
+            border-bottom: 1px solid var(--ig-border);
+            position: sticky; top: 0; z-index: 999;
+            height: 60px;
+        }
+        .navbar-brand {
+            font-family: 'Billabong', cursive;
+            font-size: 1.8rem;
+            color: var(--ig-dark) !important;
+            letter-spacing: -1px;
+        }
+        .nav-icon { font-size: 1.4rem; color: var(--ig-dark); cursor: pointer; transition: opacity .2s; }
+        .nav-icon:hover { opacity: 0.6; }
+        .avatar-sm { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+        .avatar-md { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+        .avatar-lg { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 1px solid var(--ig-border); }
+        /* Post card */
+        .post-card {
+            background: #fff;
+            border: 1px solid var(--ig-border);
+            border-radius: 8px;
+            margin-bottom: 24px;
+            max-width: 614px;
+        }
+        .post-header { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+        .post-image { width: 100%; max-height: 600px; object-fit: cover; display: block; }
+        .post-actions { padding: 8px 16px 0; display: flex; gap: 16px; align-items: center; }
+        .post-actions .save-btn { margin-left: auto; }
+        .action-btn { background: none; border: none; cursor: pointer; font-size: 1.5rem; padding: 4px; transition: opacity .2s; }
+        .action-btn:hover { opacity: 0.6; }
+        .action-btn.liked { color: #ed4956; }
+        .post-likes { padding: 0 16px; font-weight: 600; font-size: 14px; }
+        .post-caption { padding: 8px 16px; font-size: 14px; }
+        .post-caption span.username { font-weight: 600; }
+        .post-comments-preview { padding: 0 16px; color: var(--ig-grey); font-size: 14px; }
+        .post-timestamp { padding: 4px 16px; color: var(--ig-grey); font-size: 11px; text-transform: uppercase; letter-spacing: 0.2px; }
+        .comment-input-area { border-top: 1px solid var(--ig-border); padding: 10px 16px; display: flex; align-items: center; gap: 8px; }
+        .comment-input-area input { border: none; outline: none; flex: 1; font-size: 14px; background: transparent; }
+        .comment-post-btn { color: var(--ig-blue); font-weight: 600; font-size: 14px; background: none; border: none; cursor: pointer; }
+        .comment-post-btn:disabled { opacity: 0.4; }
+        /* Story ring */
+        .story-avatar { position: relative; display: inline-block; }
+        .story-avatar img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
+        .story-ring { position: absolute; inset: -3px; border-radius: 50%; background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); z-index: -1; }
+        /* Profile */
+        .profile-stats span { font-weight: 600; }
+        .profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+        .profile-grid-item { aspect-ratio: 1; overflow: hidden; cursor: pointer; }
+        .profile-grid-item img { width: 100%; height: 100%; object-fit: cover; transition: filter .2s; }
+        .profile-grid-item:hover img { filter: brightness(0.85); }
+        /* Buttons */
+        .btn-ig-primary { background: var(--ig-blue); color: #fff; border: none; border-radius: 8px; padding: 7px 16px; font-weight: 600; font-size: 14px; cursor: pointer; }
+        .btn-ig-primary:hover { background: #1877c9; }
+        .btn-ig-outline { background: #fff; color: var(--ig-dark); border: 1px solid var(--ig-border); border-radius: 8px; padding: 7px 16px; font-weight: 600; font-size: 14px; cursor: pointer; }
+        .btn-ig-outline:hover { background: var(--ig-bg); }
+        /* Sidebar */
+        .sidebar { position: sticky; top: 80px; }
+        .suggestion-item { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .suggestion-info { flex: 1; font-size: 14px; }
+        .suggestion-username { font-weight: 600; }
+        .suggestion-sub { color: var(--ig-grey); font-size: 12px; }
+        /* Notifications */
+        .notification-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; }
+        .notification-item:hover { background: #f5f5f5; }
+        .notification-item.unread { background: #e8f0fe22; }
+        /* Auth pages */
+        .auth-container { max-width: 400px; margin: 40px auto; }
+        .auth-card { background: #fff; border: 1px solid var(--ig-border); border-radius: 1px; padding: 40px; text-align: center; }
+        .auth-card .logo { font-size: 2.5rem; font-weight: 700; margin-bottom: 20px; }
+        .auth-divider { display: flex; align-items: center; gap: 16px; margin: 16px 0; }
+        .auth-divider::before, .auth-divider::after { content: ''; flex: 1; border-top: 1px solid var(--ig-border); }
+        .auth-divider span { color: var(--ig-grey); font-size: 13px; font-weight: 600; }
+        .auth-footer { background: #fff; border: 1px solid var(--ig-border); border-radius: 1px; padding: 20px; text-align: center; margin-top: 10px; font-size: 14px; }
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .post-card { border-left: none; border-right: none; border-radius: 0; }
+        }
+        /* Alerts */
+        .alert { border-radius: 4px; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <nav class="navbar navbar-expand-md">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'posts:feed' %}">Instagram</a>
+            
+            <!-- Search -->
+            <div class="d-none d-md-block">
+                <div class="input-group" style="width:280px;">
+                    <input type="text" id="searchInput" class="form-control form-control-sm bg-light border-0" 
+                           placeholder="Search" autocomplete="off">
+                </div>
+                <div id="searchResults" class="position-absolute bg-white border rounded shadow-sm mt-1" style="width:280px; display:none; z-index:1000;"></div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <a href="{% url 'posts:feed' %}" class="nav-icon"><i class="fas fa-home"></i></a>
+                <a href="{% url 'posts:create_post' %}" class="nav-icon"><i class="far fa-plus-square"></i></a>
+                <a href="{% url 'posts:explore' %}" class="nav-icon"><i class="far fa-compass"></i></a>
+                <a href="{% url 'notifications:notifications' %}" class="nav-icon position-relative">
+                    <i class="far fa-heart"></i>
+                    <span id="notifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:9px; display:none;"></span>
+                </a>
+                <a href="{% url 'users:profile' username=user.username %}">
+                    <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="avatar-sm">
+                </a>
+                <a href="{% url 'logout' %}" class="nav-icon" title="Logout"><i class="fas fa-sign-out-alt" style="font-size:1.1rem;"></i></a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="container mt-4">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // CSRF helper
+        function getCookie(name) {
+            let c = document.cookie.split('; ').find(r => r.startsWith(name + '='));
+            return c ? decodeURIComponent(c.split('=')[1]) : null;
+        }
+        const csrfToken = getCookie('csrftoken');
+
+        // Search
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+        if (searchInput) {
+            let timeout;
+            searchInput.addEventListener('input', function() {
+                clearTimeout(timeout);
+                const q = this.value.trim();
+                if (!q) { searchResults.style.display = 'none'; return; }
+                timeout = setTimeout(() => {
+                    fetch(`/users/search/?q=${encodeURIComponent(q)}`, {
+                        headers: {'X-Requested-With': 'XMLHttpRequest'}
+                    })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (!data.users.length) { searchResults.style.display = 'none'; return; }
+                        searchResults.innerHTML = data.users.map(u => `
+                            <a href="${u.url}" class="d-flex align-items-center gap-2 p-2 text-decoration-none text-dark hover-bg">
+                                <img src="${u.profile_picture || '/static/images/default.png'}" class="avatar-sm">
+                                <div>
+                                    <div style="font-weight:600;font-size:14px">${u.username}</div>
+                                    <div style="font-size:12px;color:#8e8e8e">${u.full_name}</div>
+                                </div>
+                            </a>`).join('');
+                        searchResults.style.display = 'block';
+                    });
+                }, 300);
+            });
+            document.addEventListener('click', e => { if (!searchInput.contains(e.target)) searchResults.style.display = 'none'; });
+        }
+
+        // Like toggle
+        document.querySelectorAll('.like-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const postId = this.dataset.postId;
+                fetch(`/p/${postId}/like/`, {
+                    method: 'POST',
+                    headers: {'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': csrfToken}
+                })
+                .then(r => r.json())
+                .then(data => {
+                    const icon = this.querySelector('i');
+                    const count = document.querySelector(`.likes-count-${postId}`);
+                    if (data.liked) {
+                        icon.classList.replace('far', 'fas');
+                        this.classList.add('liked');
+                    } else {
+                        icon.classList.replace('fas', 'far');
+                        this.classList.remove('liked');
+                    }
+                    if (count) count.textContent = data.count + ' likes';
+                });
+            });
+        });
+
+        // Save toggle
+        document.querySelectorAll('.save-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const postId = this.dataset.postId;
+                fetch(`/p/${postId}/save/`, {
+                    method: 'POST',
+                    headers: {'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': csrfToken}
+                })
+                .then(r => r.json())
+                .then(data => {
+                    const icon = this.querySelector('i');
+                    icon.className = data.saved ? 'fas fa-bookmark' : 'far fa-bookmark';
+                });
+            });
+        });
+
+        // Notification badge
+        function fetchNotifCount() {
+            fetch('/notifications/unread/')
+            .then(r => r.json())
+            .then(d => {
+                const badge = document.getElementById('notifBadge');
+                if (badge) {
+                    badge.textContent = d.count;
+                    badge.style.display = d.count > 0 ? 'inline' : 'none';
+                }
+            }).catch(() => {});
+        }
+        {% if user.is_authenticated %}fetchNotifCount(); setInterval(fetchNotifCount, 30000);{% endif %}
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

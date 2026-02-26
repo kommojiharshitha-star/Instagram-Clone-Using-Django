@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <form method="get" class="d-flex gap-2 mb-4">
+            <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search users...">
+            <button type="submit" class="btn-ig-primary">Search</button>
+        </form>
+        {% for u in users %}
+        <div class="d-flex align-items-center gap-3 p-3 bg-white border rounded mb-2">
+            <img src="{{ u.profile_picture.url }}" class="avatar-md">
+            <div class="flex-grow-1">
+                <a href="{% url 'users:profile' username=u.username %}" class="text-decoration-none text-dark fw-semibold">{{ u.username }}</a>
+                <div class="text-muted" style="font-size:12px;">{{ u.get_full_name }}</div>
+                <div class="text-muted" style="font-size:12px;">{{ u.followers_count }} followers</div>
+            </div>
+        </div>
+        {% empty %}
+        {% if query %}<p class="text-muted text-center">No users found for "{{ query }}"</p>{% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ post.user.username }}'s post{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex bg-white border rounded overflow-hidden" style="max-height:600px;">
+            <!-- Image(s) -->
+            <div class="flex-shrink-0" style="width:60%;max-width:600px;background:#000;display:flex;align-items:center;">
+                {% with images=post.images.all %}
+                {% if images.count > 1 %}
+                <div id="detailCarousel" class="carousel slide w-100" data-bs-ride="false">
+                    <div class="carousel-inner">
+                        {% for img in images %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            <img src="{{ img.image.url }}" class="d-block w-100" style="max-height:600px;object-fit:contain;" alt="Post image">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#detailCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#detailCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                </div>
+                {% elif images %}
+                <img src="{{ images.first.image.url }}" class="w-100" style="max-height:600px;object-fit:contain;" alt="">
+                {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Right panel -->
+            <div class="flex-grow-1 d-flex flex-column" style="min-width:0;">
+                <!-- Header -->
+                <div class="d-flex align-items-center gap-2 p-3 border-bottom">
+                    <img src="{{ post.user.profile_picture.url }}" class="avatar-sm">
+                    <a href="{% url 'users:profile' username=post.user.username %}" class="text-decoration-none text-dark fw-semibold" style="font-size:14px;">{{ post.user.username }}</a>
+                    {% if request.user == post.user %}
+                    <form method="post" action="{% url 'posts:delete_post' pk=post.id %}" class="ms-auto">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link text-danger p-0" style="font-size:12px;" onclick="return confirm('Delete this post?')">Delete</button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <!-- Comments area -->
+                <div class="flex-grow-1 overflow-auto p-3" style="max-height:380px;">
+                    <!-- Caption as first comment -->
+                    {% if post.caption %}
+                    <div class="d-flex gap-2 mb-3">
+                        <img src="{{ post.user.profile_picture.url }}" class="avatar-sm flex-shrink-0">
+                        <div>
+                            <span class="fw-semibold" style="font-size:14px;">{{ post.user.username }}</span>
+                            <span style="font-size:14px;"> {{ post.caption }}</span>
+                            <div class="text-muted" style="font-size:11px;">{{ post.created_at|naturaltime }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% for comment in comments %}
+                    <div class="d-flex gap-2 mb-2">
+                        <img src="{{ comment.user.profile_picture.url }}" class="avatar-sm flex-shrink-0" style="width:32px;height:32px;">
+                        <div>
+                            <span class="fw-semibold" style="font-size:14px;">{{ comment.user.username }}</span>
+                            <span style="font-size:14px;"> {{ comment.text }}</span>
+                            <div class="d-flex gap-3 text-muted" style="font-size:11px;">
+                                <span>{{ comment.created_at|naturaltime }}</span>
+                                <button class="btn btn-link p-0 text-muted" style="font-size:11px;" 
+                                        onclick="document.getElementById('reply-{{ comment.id }}').style.display='block'">Reply</button>
+                            </div>
+                            <!-- Replies -->
+                            {% for reply in comment.replies.all %}
+                            <div class="d-flex gap-2 mt-2 ms-3">
+                                <img src="{{ reply.user.profile_picture.url }}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">
+                                <div>
+                                    <span class="fw-semibold" style="font-size:13px;">{{ reply.user.username }}</span>
+                                    <span style="font-size:13px;"> {{ reply.text }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            <!-- Reply form (hidden) -->
+                            <div id="reply-{{ comment.id }}" style="display:none;" class="mt-1">
+                                <form method="post" class="d-flex gap-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                                    <input type="text" name="text" class="form-control form-control-sm" placeholder="Reply...">
+                                    <button type="submit" class="btn btn-sm btn-primary">Post</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Actions -->
+                <div class="border-top p-3">
+                    <div class="d-flex gap-3 mb-2">
+                        <button class="action-btn like-btn {% if is_liked %}liked{% endif %}" data-post-id="{{ post.id }}" style="font-size:1.4rem;">
+                            <i class="{% if is_liked %}fas{% else %}far{% endif %} fa-heart"></i>
+                        </button>
+                        <span style="font-size:1.4rem;color:var(--ig-dark);"><i class="far fa-comment"></i></span>
+                        <button class="action-btn save-btn ms-auto" data-post-id="{{ post.id }}" style="font-size:1.4rem;">
+                            <i class="{% if is_saved %}fas{% else %}far{% endif %} fa-bookmark"></i>
+                        </button>
+                    </div>
+                    <div class="fw-semibold mb-1" style="font-size:14px;">
+                        <span class="likes-count-{{ post.id }}">{{ post.likes_count }} like{{ post.likes_count|pluralize }}</span>
+                    </div>
+                    <div class="text-muted mb-2" style="font-size:11px;text-transform:uppercase;letter-spacing:.2px;">{{ post.created_at|naturaltime }}</div>
+                    
+                    <!-- Comment form -->
+                    <form method="post" class="d-flex gap-2 border-top pt-2">
+                        {% csrf_token %}
+                        <input type="text" name="text" placeholder="Add a comment..." class="flex-grow-1" style="border:none;outline:none;font-size:14px;">
+                        <button type="submit" class="btn btn-link p-0 fw-semibold" style="color:var(--ig-blue);font-size:14px;">Post</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

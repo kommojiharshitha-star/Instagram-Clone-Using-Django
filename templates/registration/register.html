@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up – Instagram Clone{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="logo">Instagram</div>
+        <p class="text-muted fw-semibold mb-3" style="font-size:17px;">Sign up to see photos and videos from your friends.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-2">
+                {{ field }}
+                {% if field.errors %}
+                    <div class="text-danger" style="font-size:12px;">{{ field.errors|join:", " }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <p class="text-muted" style="font-size:12px;">
+                By signing up, you agree to our Terms. Learn how we collect, use and share your data in our Privacy Policy.
+            </p>
+            <button type="submit" class="btn-ig-primary w-100">Sign Up</button>
+        </form>
+    </div>
+    <div class="auth-footer">
+        Have an account? <a href="{% url 'login' %}" style="color:var(--ig-blue);font-weight:600;">Log in</a>
+    </div>
+</div>
+{% endblock %}

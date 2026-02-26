@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Instagram Clone{% endblock %}
+{% block content %}
+<div class="row">
+    <!-- Main Feed -->
+    <div class="col-md-8 col-lg-7 mx-auto mx-md-0">
+        
+        <!-- Stories Row -->
+        {% if stories %}
+        <div class="bg-white border rounded-3 p-3 mb-4 d-flex gap-4 overflow-auto">
+            {% for story in stories %}
+            <div class="text-center" style="min-width:72px;">
+                <div class="story-avatar mx-auto mb-1" style="width:fit-content;">
+                    <div class="story-ring"></div>
+                    <img src="{{ story.user.profile_picture.url }}" alt="{{ story.user.username }}">
+                </div>
+                <small style="font-size:12px;color:var(--ig-dark);">{{ story.user.username|truncatechars:10 }}</small>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Posts -->
+        {% for post in posts %}
+        <div class="post-card">
+            <!-- Header -->
+            <div class="post-header">
+                <a href="{% url 'users:profile' username=post.user.username %}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
+                    <div class="story-avatar">
+                        <div class="story-ring"></div>
+                        <img src="{{ post.user.profile_picture.url }}" alt="{{ post.user.username }}">
+                    </div>
+                    <div>
+                        <div style="font-weight:600; font-size:14px;">{{ post.user.username }}</div>
+                        {% if post.location %}<div style="font-size:12px;color:var(--ig-grey);">{{ post.location }}</div>{% endif %}
+                    </div>
+                </a>
+                <i class="fas fa-ellipsis-h" style="color:var(--ig-dark);cursor:pointer;"></i>
+            </div>
+
+            <!-- Images (carousel if multiple) -->
+            {% with images=post.images.all %}
+            {% if images.count > 1 %}
+            <div id="carousel-{{ post.id }}" class="carousel slide" data-bs-ride="false">
+                <div class="carousel-inner">
+                    {% for img in images %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <img src="{{ img.image.url }}" class="post-image" alt="Post image" loading="lazy">
+                    </div>
+                    {% endfor %}
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#carousel-{{ post.id }}" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carousel-{{ post.id }}" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+            </div>
+            {% elif images %}
+            <img src="{{ images.first.image.url }}" class="post-image" alt="Post image" loading="lazy">
+            {% endif %}
+            {% endwith %}
+
+            <!-- Actions -->
+            <div class="post-actions mt-2">
+                <button class="action-btn like-btn {% if request.user in post.likes.all %}liked{% endif %}" data-post-id="{{ post.id }}">
+                    <i class="{% if request.user in post.likes.all %}fas{% else %}far{% endif %} fa-heart"></i>
+                </button>
+                <a href="{% url 'posts:post_detail' pk=post.id %}" class="action-btn">
+                    <i class="far fa-comment"></i>
+                </a>
+                <button class="action-btn save-btn" data-post-id="{{ post.id }}">
+                    <i class="far fa-bookmark"></i>
+                </button>
+            </div>
+
+            <!-- Likes -->
+            <div class="post-likes mt-1">
+                <span class="likes-count-{{ post.id }}">{{ post.likes_count }} like{{ post.likes_count|pluralize }}</span>
+            </div>
+
+            <!-- Caption -->
+            {% if post.caption %}
+            <div class="post-caption">
+                <span class="username">{{ post.user.username }}</span> {{ post.caption|truncatechars:150 }}
+            </div>
+            {% endif %}
+
+            <!-- Comments preview -->
+            {% with comments=post.comments.all %}
+            {% if comments.count > 0 %}
+            <div class="post-comments-preview mt-1">
+                <a href="{% url 'posts:post_detail' pk=post.id %}" class="text-decoration-none text-secondary" style="font-size:14px;">
+                    View all {{ comments.count }} comment{{ comments.count|pluralize }}
+                </a>
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <!-- Timestamp -->
+            <div class="post-timestamp mt-1 mb-2">{{ post.created_at|naturaltime }}</div>
+
+            <!-- Add comment -->
+            <div class="comment-input-area">
+                <i class="far fa-smile" style="color:var(--ig-grey);font-size:1.3rem;"></i>
+                <form method="post" action="{% url 'posts:post_detail' pk=post.id %}" class="d-flex w-100 gap-2">
+                    {% csrf_token %}
+                    <input type="text" name="text" placeholder="Add a comment..." class="flex-1" style="border:none;outline:none;flex:1;font-size:14px;background:transparent;">
+                    <button type="submit" class="comment-post-btn">Post</button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+            <i class="far fa-image fa-3x mb-3 text-muted"></i>
+            <p class="text-muted">No posts yet. Follow some users to see their posts!</p>
+            <a href="{% url 'posts:explore' %}" class="btn-ig-primary">Explore</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4 d-none d-lg-block">
+        <div class="sidebar">
+            <!-- Current user -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="avatar-md">
+                <div>
+                    <a href="{% url 'users:profile' username=user.username %}" class="text-decoration-none text-dark fw-semibold">{{ user.username }}</a>
+                    <div class="text-muted" style="font-size:14px;">{{ user.get_full_name }}</div>
+                </div>
+                <a href="{% url 'logout' %}" class="ms-auto text-primary" style="font-size:12px;font-weight:600;text-decoration:none;">Switch</a>
+            </div>
+
+            <!-- Suggestions -->
+            {% if suggestions %}
+            <div class="d-flex justify-content-between mb-2">
+                <span style="font-size:14px;font-weight:600;color:var(--ig-grey);">Suggestions For You</span>
+                <a href="{% url 'users:search' %}" style="font-size:12px;font-weight:600;text-decoration:none;color:var(--ig-dark);">See All</a>
+            </div>
+            {% for suggestion in suggestions %}
+            <div class="suggestion-item">
+                <img src="{{ suggestion.profile_picture.url }}" class="avatar-sm" alt="{{ suggestion.username }}">
+                <div class="suggestion-info">
+                    <a href="{% url 'users:profile' username=suggestion.username %}" class="suggestion-username text-decoration-none text-dark d-block">{{ suggestion.username }}</a>
+                    <span class="suggestion-sub">Suggested for you</span>
+                </div>
+                <form method="post" action="{% url 'users:follow_toggle' username=suggestion.username %}">
+                    {% csrf_token %}
+                    <button type="submit" style="background:none;border:none;color:var(--ig-blue);font-size:12px;font-weight:600;cursor:pointer;">Follow</button>
+                </form>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <div class="mt-4 text-muted" style="font-size:11px;">
+                © 2024 Instagram Clone
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Saved Posts{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <h5 class="mb-4 fw-semibold">Saved Posts</h5>
+        {% if posts %}
+        <div class="profile-grid">
+            {% for post in posts %}
+            <div class="profile-grid-item">
+                <a href="{% url 'posts:post_detail' pk=post.id %}">
+                    {% with img=post.first_image %}
+                    {% if img %}<img src="{{ img.image.url }}" alt="Post" loading="lazy">{% endif %}
+                    {% endwith %}
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="far fa-bookmark fa-3x mb-3"></i>
+            <p>No saved posts yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
